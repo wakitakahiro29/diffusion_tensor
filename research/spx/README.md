@@ -1,0 +1,66 @@
+# SPX volatility surface diffusion tensor — research log
+
+## Research question
+
+Can the **observable quadratic covariation structure** of implied-volatility surfaces distinguish stochastic-volatility models independently of their drift? The objective is exploratory model selection and education, not a test of predictive accuracy under the physical measure or a trading strategy.
+
+Let $\sigma_t(k,\tau)$ be the implied volatility at fixed log-forward moneyness and residual maturity. On a common grid, define $X_t^i=\sqrt{g_i}\,\sigma_t^i$, with positive geometry weights $g_i$ concentrated near ATM and short maturities. For continuous diffusion,
+
+$$
+dX_t^i=\mu_t^i\,dt+B_t^{ia}\,dW_t^a,\qquad
+A_t^{ij}=\frac{d[X^i,X^j]_t}{dt}=B_t^{ia}B_t^{ja}.
+$$
+
+Under an equivalent Girsanov transform, the pathwise quadratic covariation and its density (where it exists) are invariant. The same is not generally true of conditional or unconditional averages under different probability measures. Daily increments give a finite-step, noisy proxy.
+
+## Research history
+
+| Date | Experiment | Main finding | Record |
+| --- | --- | --- | --- |
+| 2027-01-01 | Weighted local geometry, Heston rank and orthogonal residual | Mode 1 direction aligns with Heston; a persistent short-tenor skew/curvature residual motivates a second direction | [v1 methodology and results](RESEARCH_NOTE.md) |
+| 2027-01-01 | Heston Mode 1 amplitude, static vs joint fit | Heston's amplitude has too weak state dependence; scalar state-power correction is a diagnostic, not an arbitrage-free model | [v2 methodology and results](AMPLITUDE_NOTE.md) |
+| 2027-01-01 | Exponential Bergomi 1F vs Heston 1F | Bergomi better captures 2020 volatility regime but overstates calm-regime amplitude | [v3 methodology and results](BERGOMI_NOTE.md) |
+
+### Latest comparison — static-surface calibration
+
+Train 2012–2018; holdout 2019 and 2020. Annualized projected Mode 1 amplitude ratio (market = 1):
+
+| Model | 2019 | 2020 | 2019 weighted IV RMSE (pp) | 2020 weighted IV RMSE (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| Heston 1F | 1.967 | 0.690 | 0.713 | 1.704 |
+| Bergomi 1F | 1.863 | 1.047 | 0.668 | 1.142 |
+
+![Market vs Bergomi Mode 1 loading surface](Bergomi_mode1_surface.png)
+
+The displayed annual eigenmode is the leading eigenvector of the aggregate covariance, scaled by the square root of its eigenvalue, and expressed in original IV coordinates. It is not the instantaneous eigenmode at a single state. Parameter search is approximate and the static Bergomi fit reaches its vol-of-vol upper bound. No significance claim follows from these descriptive comparisons.
+
+## Data
+
+- 2,055 SPX daily SSVI fitted surfaces, 2012-10-31 through 2020-12-31.
+- Source: [Porrini et al., Econometrics-Volatility-Surface-Dynamics](https://github.com/aporrini/Econometrics-Volatility-Surface-Dynamics); see [data license](SSVI-LICENSE.txt). `ssvi-data.json` contains selected source columns and converted dates.
+- Grid: 60, 120, 240, 365, 540 days; log-forward moneyness −10% to +10%, nine nodes. Gaussian ATM width 5% and exponential maturity decay length 120d. Trapezoid quadrature and normalization.
+- Fitted surface data are not raw option quotes. Daily increments contain finite-step drift, jumps and observation error; no intraday rank claim.
+
+## Reproduce
+
+Python 3.12; exact dependency versions used are in `requirements.txt`. Run in this directory:
+
+```bash
+python -m pip install -r requirements.txt
+python research.py              # v1, uses stored Heston parameters
+python empirical_field.py
+python residual_modes.py
+python amplitude.py             # v2, bounded calibration
+python amplitude_bootstrap.py
+python bergomi_fit.py           # v3, conditional QMC calibration
+python bergomi_modes.py
+```
+
+Source, parameter JSONs, CSV outputs, bootstrap summaries, calibration logs and mode plots are included. Run in a copy if preserving the original numerical snapshot; scripts write results into this directory. Calibration may differ slightly across numerical environments.
+
+## Next experiments
+
+- Refine Bergomi 1F calibration with wider-bound and higher-resolution sensitivity; distinguish directional accuracy from amplitude accuracy.
+- Compare Bergomi 2F and Heston 2F with the same geometry, holdout split and rank/amplitude metrics.
+- Estimate spot–surface joint covariation and derive SSR; existing SSVI dataset alone cannot identify spot joint covariance.
+- Investigate raw quotes/intraday observation errors before interpreting empirical residual modes as instantaneous rank.
