@@ -1,0 +1,7 @@
+{
+  "anchor_residual_mode1_share": 0.6647916020880462,
+  "test_residual_mode1_share": 0.6342871240318461,
+  "weighted_abs_cosine": 0.9393856044080978,
+  "anchor_orth_pct": 10.529341769857988,
+  "test_orth_pct": 3.007362865824249
+}
