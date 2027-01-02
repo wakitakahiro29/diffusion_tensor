@@ -20,6 +20,7 @@ Under an equivalent Girsanov transform, the pathwise quadratic covariation and i
 | 2027-01-01 | Weighted local geometry, Heston rank and orthogonal residual | Mode 1 direction aligns with Heston; a persistent short-tenor skew/curvature residual motivates a second direction | [v1 methodology and results](RESEARCH_NOTE.md) |
 | 2027-01-01 | Heston Mode 1 amplitude, static vs joint fit | Heston's amplitude has too weak state dependence; scalar state-power correction is a diagnostic, not an arbitrage-free model | [v2 methodology and results](AMPLITUDE_NOTE.md) |
 | 2027-01-01 | Exponential Bergomi 1F vs Heston 1F | Bergomi better captures 2020 volatility regime but overstates calm-regime amplitude | [v3 methodology and results](BERGOMI_NOTE.md) |
+| 2027-01-02 | Rough Bergomi (Volterra kernel) | Improved calm-regime Mode 1 amplitude and pooled daily QLIKE; rank-one residual remains | [v4 methodology and results](ROUGH_BERGOMI_NOTE.md) |
 
 ### Latest comparison — static-surface calibration
 
@@ -29,10 +30,11 @@ Train 2012–2018; holdout 2019 and 2020. Annualized projected Mode 1 amplitude 
 | --- | ---: | ---: | ---: | ---: |
 | Heston 1F | 1.967 | 0.690 | 0.713 | 1.704 |
 | Bergomi 1F | 1.863 | 1.047 | 0.668 | 1.142 |
+| Rough Bergomi | 1.451 | 0.858 | 0.855 | 1.308 |
 
-![Market vs Bergomi Mode 1 loading surface](Bergomi_mode1_surface.png)
+![Market vs Bergomi variants Mode 1 loading surfaces](Rough_Bergomi_mode1_surface.png)
 
-The displayed annual eigenmode is the leading eigenvector of the aggregate covariance, scaled by the square root of its eigenvalue, and expressed in original IV coordinates. It is not the instantaneous eigenmode at a single state. Parameter search is approximate and the static Bergomi fit reaches its vol-of-vol upper bound. No significance claim follows from these descriptive comparisons.
+The displayed annual eigenmode is the leading eigenvector of the aggregate covariance, scaled by the square root of its eigenvalue, and expressed in original IV coordinates. It is not the instantaneous eigenmode at a single state. Parameter search is approximate and the static Bergomi fit reaches its vol-of-vol upper bound. No significance claim follows from these descriptive comparisons. The rough model uses a one-parameter profile of the conditional forward variance curve on each date, not a reconstruction of its full historical state. Its pooled daily QLIKE is lower than exponential Bergomi by 0.206; the 2020 difference is uncertain under a descriptive block bootstrap. The estimated Hurst parameter is 0.151 (static calibration).
 
 ## Data
 
@@ -54,6 +56,9 @@ python amplitude.py             # v2, bounded calibration
 python amplitude_bootstrap.py
 python bergomi_fit.py           # v3, conditional QMC calibration
 python bergomi_modes.py
+python rough_bergomi_fit.py     # v4, conditional Volterra pricing
+python rough_bergomi_modes.py
+python rough_bergomi_bootstrap.py
 ```
 
 Source, parameter JSONs, CSV outputs, bootstrap summaries, calibration logs and mode plots are included. Run in a copy if preserving the original numerical snapshot; scripts write results into this directory. Calibration may differ slightly across numerical environments.

@@ -1,0 +1,29 @@
+{
+  "2019": {
+    "n": 251,
+    "mean_qlike_delta_rough_minus_bergomi": -0.31013234754626184,
+    "20_session_circular_block_bootstrap_descriptive_quantiles": [
+      -0.3891064338969205,
+      -0.3160712679166762,
+      -0.20632630830882345
+    ]
+  },
+  "2020": {
+    "n": 252,
+    "mean_qlike_delta_rough_minus_bergomi": -0.10098181140917659,
+    "20_session_circular_block_bootstrap_descriptive_quantiles": [
+      -0.3113963615510871,
+      -0.1128072156092608,
+      0.17354230808008142
+    ]
+  },
+  "2019\u201320": {
+    "n": 504,
+    "mean_qlike_delta_rough_minus_bergomi": -0.20575118726627398,
+    "20_session_circular_block_bootstrap_descriptive_quantiles": [
+      -0.33098592697431584,
+      -0.21161125557502436,
+      -0.03724962409775038
+    ]
+  }
+}
