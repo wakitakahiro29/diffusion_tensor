@@ -21,8 +21,9 @@ Under an equivalent Girsanov transform, the pathwise quadratic covariation and i
 | 2027-01-01 | Heston Mode 1 amplitude, static vs joint fit | Heston's amplitude has too weak state dependence; scalar state-power correction is a diagnostic, not an arbitrage-free model | [v2 methodology and results](AMPLITUDE_NOTE.md) |
 | 2027-01-01 | Exponential Bergomi 1F vs Heston 1F | Bergomi better captures 2020 volatility regime but overstates calm-regime amplitude | [v3 methodology and results](BERGOMI_NOTE.md) |
 | 2027-01-02 | Rough Bergomi (Volterra kernel) | Improved calm-regime Mode 1 amplitude and pooled daily QLIKE; rank-one residual remains | [v4 methodology and results](ROUGH_BERGOMI_NOTE.md) |
+| 2027-01-02 | Exponential versus rough-plus-exponential, 1F/2F | Two independent shocks improve projected covariance score; Mode 2 shape mismatch remains | [v5 methodology and results](BERGOMI_2F_NOTE.md) |
 
-### Latest comparison — static-surface calibration
+### Static-surface calibration (v3–v5)
 
 Train 2012–2018; holdout 2019 and 2020. Annualized projected Mode 1 amplitude ratio (market = 1):
 
@@ -31,10 +32,26 @@ Train 2012–2018; holdout 2019 and 2020. Annualized projected Mode 1 amplitude 
 | Heston 1F | 1.967 | 0.690 | 0.713 | 1.704 |
 | Bergomi 1F | 1.863 | 1.047 | 0.668 | 1.142 |
 | Rough Bergomi | 1.451 | 0.858 | 0.855 | 1.308 |
+| Bergomi 2F | 1.829 | 1.069 | 0.765 | 0.778 |
+| Rough+exp 2F | 1.760 | 1.053 | 0.820 | 0.811 |
 
 ![Market vs Bergomi variants Mode 1 loading surfaces](Rough_Bergomi_mode1_surface.png)
 
-The displayed annual eigenmode is the leading eigenvector of the aggregate covariance, scaled by the square root of its eigenvalue, and expressed in original IV coordinates. It is not the instantaneous eigenmode at a single state. Parameter search is approximate and the static Bergomi fit reaches its vol-of-vol upper bound. No significance claim follows from these descriptive comparisons. The rough model uses a one-parameter profile of the conditional forward variance curve on each date, not a reconstruction of its full historical state. Its pooled daily QLIKE is lower than exponential Bergomi by 0.206; the 2020 difference is uncertain under a descriptive block bootstrap. The estimated Hurst parameter is 0.151 (static calibration).
+### Latest comparison — Mode 2 (v5)
+
+| Model | 2019 static-fit Mode 2 share | 2020 | 2019–20 projected 2D score |
+| --- | ---: | ---: | ---: |
+| Market | 2.179% | 0.461% | — |
+| Bergomi 1F | 0.105% | 0.042% | 25.306 |
+| Rough 1F | 0.121% | 0.101% | 23.869 |
+| Bergomi 2F | 0.996% | 0.377% | 8.982 |
+| Rough+exp 2F | 0.278% | 0.101% | 16.095 |
+
+![Mode 2 2-factor loading surfaces](Bergomi_2F_mode2_surface.png)
+
+The 2D score uses a common fixed 3% train-local covariance ridge. Exponential 2F joint2 achieved the best score but overstates aggregate Mode 2 share. See v5 for score sensitivity, direction mismatch and calibration limitations.
+
+The displayed annual eigenmodes are the first or second eigenvectors of the aggregate covariance, scaled by the square roots of their eigenvalues, and expressed in original IV coordinates. They are not the instantaneous eigenmodes at a single state. Parameter search is approximate and the static Bergomi fit reaches its vol-of-vol upper bound. No significance claim follows from these descriptive comparisons. The rough model uses a one-parameter profile of the conditional forward variance curve on each date, not a reconstruction of its full historical state. Its pooled daily QLIKE is lower than exponential Bergomi by 0.206; the 2020 difference is uncertain under a descriptive block bootstrap. The estimated Hurst parameter is 0.151 (static calibration).
 
 ## Data
 
@@ -59,6 +76,10 @@ python bergomi_modes.py
 python rough_bergomi_fit.py     # v4, conditional Volterra pricing
 python rough_bergomi_modes.py
 python rough_bergomi_bootstrap.py
+python bergomi_2f_fit.py        # v5, two independent shocks
+python bergomi_1f_joint2.py
+python bergomi_2f_plots.py
+python bergomi_2f_sensitivity.py
 ```
 
 Source, parameter JSONs, CSV outputs, bootstrap summaries, calibration logs and mode plots are included. Run in a copy if preserving the original numerical snapshot; scripts write results into this directory. Calibration may differ slightly across numerical environments.
@@ -66,6 +87,6 @@ Source, parameter JSONs, CSV outputs, bootstrap summaries, calibration logs and 
 ## Next experiments
 
 - Refine Bergomi 1F calibration with wider-bound and higher-resolution sensitivity; distinguish directional accuracy from amplitude accuracy.
-- Compare Bergomi 2F and Heston 2F with the same geometry, holdout split and rank/amplitude metrics.
+- Compare Heston 2F and alternative observable curve profiles with the same geometry; examine the unexplained short-tenor skew loading.
 - Estimate spot–surface joint covariation and derive SSR; existing SSVI dataset alone cannot identify spot joint covariance.
 - Investigate raw quotes/intraday observation errors before interpreting empirical residual modes as instantaneous rank.
